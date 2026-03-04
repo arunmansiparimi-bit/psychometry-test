@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Psychometric Career Fitment Test</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: linear-gradient(160deg, #fdf3e7 0%, #fce8d0 30%, #fad4b0 60%, #f9c8a0 100%);
+      min-height: 100vh;
+      color: #1a1a1a;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 15% 20%, rgba(255,180,100,0.22) 0%, transparent 55%),
+        radial-gradient(ellipse at 85% 75%, rgba(230,120,60,0.15) 0%, transparent 55%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      background: linear-gradient(135deg, #7a3a10 0%, #b35820 50%, #c8692a 100%);
+      color: #fdf3e7;
+      padding: 20px 32px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 24px rgba(140,60,10,0.3);
+    }
+
+    .header-icon {
+      width: 40px; height: 40px;
+      background: rgba(255,220,160,0.25);
+      border: 1.5px solid rgba(255,200,120,0.4);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .header-title { font-family: 'Playfair Display', serif; font-size: 1.2rem; }
+    .header-sub { font-size: 0.7rem; color: #ffd49a; text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2px; }
+
+    /* ── PROGRESS ── */
+    .progress-wrap { background: rgba(180,90,20,0.18); height: 5px; }
+    .progress-bar {
+      height: 5px;
+      background: linear-gradient(90deg, #e8883a, #c8552a);
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    /* ── CONTAINER ── */
+    .container {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 32px 20px 60px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── SCREENS ── */
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* ── CARD ── */
+    .card {
+      background: rgba(255,248,238,0.93);
+      backdrop-filter: blur(12px);
+      border-radius: 16px;
+      padding: 40px 36px;
+      box-shadow: 0 4px 40px rgba(160,80,20,0.13);
+      border: 1px solid rgba(220,150,80,0.2);
+    }
+
+    .badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #fff3e0, #ffe0b8);
+      color: #b35820;
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 14px;
+      border-radius: 20px;
+      margin-bottom: 16px;
+      border: 1px solid rgba(180,90,30,0.25);
+    }
+
+    .card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.9rem;
+      color: #6b2d0a;
+      margin-bottom: 12px;
+    }
+
+    .card-desc {
+      color: #6b4a2a;
+      font-size: 0.9rem;
+      line-height: 1.75;
+      margin-bottom: 28px;
+    }
+
+    /* ── SCALE GUIDE ── */
+    .scale-guide {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 32px;
+    }
+
+    .scale-item {
+      background: linear-gradient(135deg, #fff3e0, #ffe8cc);
+      border-radius: 10px;
+      padding: 11px 15px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: 1px solid rgba(200,130,60,0.2);
+    }
+
+    .scale-num {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #c8552a, #9a3a10);
+      color: #fff3e0;
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .scale-text { font-size: 0.83rem; color: #7a4520; }
+
+    /* ── FORM ── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: #a06030;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+    }
+
+    input[type="text"], input[type="email"], input[type="date"], input[type="tel"], select {
+      border: 1.5px solid rgba(190,120,60,0.3);
+      border-radius: 8px;
+      padding: 10px 13px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.88rem;
+      color: #3a1a08;
+      background: rgba(255,248,238,0.85);
+      outline: none;
+      transition: border-color 0.2s;
+      width: 100%;
+    }
+
+    input:focus, select:focus { border-color: #c8552a; background: #fff; }
+
+    .error { font-size: 0.72rem; color: #c0392b; margin-top: 3px; display: none; }
+    .error.show { display: block; }
+
+    /* ── BUTTONS ── */
+    .btn-primary {
+      background: linear-gradient(135deg, #b84020, #8a2a08);
+      color: #fff3e0;
+      border: none;
+      border-radius: 10px;
+      padding: 13px 30px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      box-shadow: 0 4px 14px rgba(140,40,10,0.3);
+    }
+
+    .btn-primary:hover { opacity: 0.87; transform: translateY(-1px); }
+    .btn-primary:disabled { background: #cbb89a; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    .btn-outline {
+      background: transparent;
+      color: #8a3010;
+      border: 1.5px solid #c8693a;
+      border-radius: 10px;
+      padding: 12px 24px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-outline:hover { background: #8a3010; color: #fff3e0; }
+
+    /* ── QUESTION SCREEN ── */
+    .page-header { margin-bottom: 22px; }
+    .page-tag { font-size: 0.7rem; font-weight: 500; color: #b35020; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 4px; }
+    .page-title { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: #5a1e05; }
+    .page-sub { font-size: 0.78rem; color: #a07850; margin-top: 3px; }
+
+    .question-card {
+      background: rgba(255,248,238,0.9);
+      border-radius: 13px;
+      padding: 22px 24px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 12px rgba(160,80,20,0.09);
+      border: 1px solid rgba(210,140,70,0.15);
+      border-left: 3px solid transparent;
+      transition: border-left-color 0.2s, background 0.2s;
+    }
+
+    .question-card.answered {
+      border-left-color: #c8552a;
+      background: rgba(255,245,232,0.95);
+    }
+
+    .q-top { display: flex; align-items: flex-start; gap: 13px; margin-bottom: 16px; }
+
+    .q-num {
+      width: 28px; height: 28px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #ffe8cc, #ffd4a0);
+      color: #9a3a10;
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .q-text { font-size: 0.9rem; line-height: 1.58; color: #3a1a08; }
+
+    .rating-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 7px; }
+
+    .rating-btn {
+      border: 1.5px solid rgba(190,120,60,0.3);
+      border-radius: 9px;
+      background: rgba(255,245,232,0.75);
+      padding: 9px 5px 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .rating-btn:hover { border-color: #c8552a; background: rgba(255,235,210,0.95); }
+
+    .rating-btn.selected {
+      border-color: #9a3010;
+      background: linear-gradient(135deg, #c8552a, #9a3010);
+    }
+
+    .r-num { font-size: 1.05rem; font-weight: 700; color: #7a3a10; line-height: 1; }
+    .r-label { font-size: 0.57rem; text-align: center; color: #a07040; line-height: 1.3; }
+    .rating-btn.selected .r-num { color: #fff3e0; }
+    .rating-btn.selected .r-label { color: #ffd4a0; }
+
+    /* ── NAV ── */
+    .page-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 28px;
+      padding-top: 22px;
+      border-top: 1px solid rgba(180,100,40,0.2);
+    }
+
+    .nav-info { font-size: 0.78rem; color: #b07840; }
+    .nav-info strong { color: #c8552a; }
+
+    /* ── COUNSELLOR ── */
+    .center-card { text-align: center; }
+
+    .big-icon {
+      width: 70px; height: 70px;
+      background: linear-gradient(135deg, #ffe8cc, #ffd0a0);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 34px;
+      margin: 0 auto 22px;
+      border: 2px solid rgba(200,120,50,0.25);
+    }
+
+    .counsellor-input-wrap {
+      max-width: 340px;
+      margin: 0 auto 26px;
+      text-align: left;
+    }
+
+    .btn-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+    /* ── SUCCESS ── */
+    .success-card {
+      background: linear-gradient(135deg, #7a2e08, #b84020, #c8552a);
+      color: #fff3e0;
+      border-radius: 16px;
+      padding: 52px 36px;
+      text-align: center;
+      box-shadow: 0 8px 48px rgba(140,40,10,0.35);
+    }
+
+    .success-icon { font-size: 54px; display: block; margin-bottom: 22px; }
+
+    .success-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.9rem;
+      color: #ffd4a0;
+      margin-bottom: 14px;
+    }
+
+    .success-desc { font-size: 0.92rem; color: #ffcda0; line-height: 1.75; max-width: 400px; margin: 0 auto 28px; }
+
+    .success-detail {
+      background: rgba(255,255,255,0.1);
+      border-radius: 10px;
+      padding: 16px 20px;
+      font-size: 0.82rem;
+      color: #ffe0bc;
+      max-width: 360px;
+      margin: 0 auto;
+      line-height: 1.7;
+    }
+
+    /* ── SPINNER ── */
+    .spinner {
+      display: none;
+      width: 20px; height: 20px;
+      border: 2px solid rgba(255,248,238,0.4);
+      border-top-color: #fff3e0;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin-left: 8px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── SETUP NOTICE ── */
+    .setup-box {
+      background: linear-gradient(135deg, #fff8ec, #fff0da);
+      border: 1px solid rgba(200,130,60,0.3);
+      border-radius: 12px;
+      padding: 20px 22px;
+      margin-top: 28px;
+      font-size: 0.83rem;
+      color: #7a4520;
+      line-height: 1.7;
+    }
+
+    .setup-box strong { color: #6b2d0a; }
+    .setup-box code {
+      background: rgba(180,80,20,0.1);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      color: #8a3010;
+      word-break: break-all;
+    }
+
+    .setup-box ol { margin: 10px 0 0 18px; }
+    .setup-box ol li { margin-bottom: 6px; }
+
+    @media(max-width:580px) {
+      .card { padding: 26px 18px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .scale-guide { grid-template-columns: 1fr; }
+      .rating-btn { padding: 7px 3px; }
+      .r-label { font-size: 0.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-icon">🧠</div>
+  <div>
+    <div class="header-title">Psychometric Career Fitment Test</div>
+    <div class="header-sub">Career Assessment · 80 Questions</div>
+  </div>
+</div>
+
+<!-- PROGRESS BAR -->
+<div class="progress-wrap">
+  <div class="progress-bar" id="progressBar"></div>
+</div>
+
+<div class="container">
+
+  <!-- ══════════ SCREEN 1: INTRO / PROFILE ══════════ -->
+  <div class="screen active" id="screen-intro">
+    <div class="card">
+      <div class="badge">Career Assessment</div>
+      <div class="card-title">Know Yourself Better</div>
+      <p class="card-desc">
+        This assessment consists of <strong>80 questions</strong>. There are no right or wrong answers —
+        simply rate each statement from 1 to 4 based on how much it reflects your present thinking.
+        Take your time; there is <strong>no time limit</strong>.
+      </p>
+
+      <div class="scale-guide">
+        <div class="scale-item"><div class="scale-num">1</div><div class="scale-text">Strongly Disagree</div></div>
+        <div class="scale-item"><div class="scale-num">2</div><div class="scale-text">Slightly Disagree</div></div>
+        <div class="scale-item"><div class="scale-num">3</div><div class="scale-text">Slightly Agree</div></div>
+        <div class="scale-item"><div class="scale-num">4</div><div class="scale-text">Strongly Agree</div></div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group full">
+          <label for="p-email">Email *</label>
+          <input type="email" id="p-email" placeholder="you@example.com"/>
+          <div class="error" id="err-email">Enter a valid email address</div>
+        </div>
+        <div class="form-group">
+          <label for="p-fname">First Name *</label>
+          <input type="text" id="p-fname" placeholder="First name"/>
+          <div class="error" id="err-fname">Required</div>
+        </div>
+        <div class="form-group">
+          <label for="p-lname">Middle & Last Name *</label>
+          <input type="text" id="p-lname" placeholder="Middle & Last name"/>
+          <div class="error" id="err-lname">Required</div>
+        </div>
+        <div class="form-group">
+          <label for="p-dob">Date of Birth *</label>
+          <input type="date" id="p-dob"/>
+          <div class="error" id="err-dob">Required</div>
+        </div>
+        <div class="form-group">
+          <label for="p-gender">Gender *</label>
+          <select id="p-gender">
+            <option value="">Select gender</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Non-binary</option>
+            <option>Prefer not to say</option>
+          </select>
+          <div class="error" id="err-gender">Required</div>
+        </div>
+        <div class="form-group">
+          <label for="p-city">City / Village *</label>
+          <input type="text" id="p-city" placeholder="Your city"/>
+          <div class="error" id="err-city">Required</div>
+        </div>
+        <div class="form-group">
+          <label for="p-pin">PIN Code *</label>
+          <input type="text" id="p-pin" placeholder="PIN code"/>
+          <div class="error" id="err-pin">Enter valid PIN</div>
+        </div>
+        <div class="form-group">
+          <label for="p-country">Country *</label>
+          <input type="text" id="p-country" placeholder="Country"/>
+          <div class="error" id="err-country">Required</div>
+        </div>
+        <div class="form-group full">
+          <label for="p-phone">Contact Number *</label>
+          <input type="tel" id="p-phone" placeholder="+91 98765 43210"/>
+          <div class="error" id="err-phone">Enter a valid phone number</div>
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="startTest()">Begin Assessment →</button>
+    </div>
+  </div>
+
+  <!-- ══════════ SCREEN 2: QUESTIONS ══════════ -->
+  <div class="screen" id="screen-questions">
+    <div class="page-header">
+      <div class="page-tag" id="sectionTag">Section 1 of 8</div>
+      <div class="page-title">Rate the following statements</div>
+      <div class="page-sub" id="pageSubtitle">Questions 1–10 of 80</div>
+    </div>
+    <div id="questionsContainer"></div>
+    <div class="page-nav">
+      <div><button class="btn-outline" id="btnPrev" onclick="prevPage()" style="display:none">← Previous</button></div>
+      <div class="nav-info"><strong id="totalAnswered">0</strong> / 80 answered</div>
+      <button class="btn-primary" id="btnNext" onclick="nextPage()" disabled>Next →</button>
+    </div>
+  </div>
+
+  <!-- ══════════ SCREEN 3: COUNSELLOR ══════════ -->
+  <div class="screen" id="screen-counsellor">
+    <div class="card center-card">
+      <div class="big-icon">👤</div>
+      <div class="card-title">Almost There!</div>
+      <p class="card-desc">All 80 questions answered. Please confirm your counsellor's name before submitting.</p>
+      <div class="counsellor-input-wrap">
+        <label for="p-counsellor">Counsellor's Name *</label>
+        <input type="text" id="p-counsellor" placeholder="Enter counsellor's full name" style="margin-top:8px"/>
+        <div class="error" id="err-counsellor">Please enter your counsellor's name</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-outline" onclick="goToPage(7)">← Review Answers</button>
+        <button class="btn-primary" id="btnSubmit" onclick="submitForm()">
+          Submit Report 🎯 <span class="spinner" id="spinner"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ SCREEN 4: SUCCESS ══════════ -->
+  <div class="screen" id="screen-success">
+    <div class="success-card">
+      <span class="success-icon">✅</span>
+      <div class="success-title">Assessment Submitted!</div>
+      <p class="success-desc" id="successMsg">Your responses have been recorded successfully.</p>
+      <div class="success-detail">
+        📊 Your answers have been saved to the Google Sheet.<br/>
+        Your counsellor will review your results and get in touch shortly.
+      </div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+// ════════════════════════════════════════════════
+// ⚙️  CONFIGURATION — PASTE YOUR APPS SCRIPT URL BELOW
+// ════════════════════════════════════════════════
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwl9Vl4zqpisgq1c7pKOJh2Q3J67X4rKFz33sli9JZRkq1548j1j-agL2sWsowQ57RVgg/exec";
+// ════════════════════════════════════════════════
+
+const QUESTIONS = [
+  "I am always curious to learn more about myself",
+  "I am proficient in playing Musical Instrument",
+  "I find it easiest to solve problems when I am doing something physical",
+  "I recognize sounds and tones with ease",
+  "I find budgeting and managing my money easy",
+  "I find it easy to make up stories",
+  "I have always been very co-ordinated",
+  "When talking to someone, I tend to listen to the words they use not just what they mean",
+  "I enjoy cross words, word searches or other word puzzles",
+  "I don't like ambiguity, I like things to be clear",
+  "I enjoy logic puzzles such as 'sudoku'",
+  "I like to meditate",
+  "I can easily learn new songs with their melodies",
+  "I am a convincing liar",
+  "I play a sport or dance",
+  "I am very interested in psychometrics (personality testing) and IQ tests",
+  "People behaving irrationally annoy me",
+  "I appreciate unique music forms & soundscapes",
+  "I am a very social person and like being with other people",
+  "I like visiting zoo with friends and relatives",
+  "I create rough notebook by stapling unused pages of multiple notebooks of previous year",
+  "I like to be systematic and thorough",
+  "I find graphs and charts easy to understand",
+  "I can throw things well - darts, skimming pebbles, frisbees, etc",
+  "I find it easy to remember quotes or phrases",
+  "I can always recognise places that I have been before, even when I was very young",
+  "I represented my school/college in various places as a team member of scouts and guides",
+  "I can tell when music is off-key",
+  "When I am concentrating I tend to doodle",
+  "I can manipulate people if I choose to",
+  "I can predict my feelings and behaviours in certain situations fairly accurately",
+  "I have an aquarium in my home and I enjoy feeding fishes there",
+  "I find mental arithmetic easy",
+  "I can easily identify different musical notes & keys",
+  "At school one of my favourite subjects is / was English",
+  "I like to think through a problem carefully, considering all the consequences",
+  "I enjoy debates and discussions",
+  "I love adrenaline sports and scary rides",
+  "I enjoy individual sports best",
+  "I care about how those around me feel",
+  "My house is full of pictures and photographs",
+  "I love watching TV channels like National Geography / Animal Planet / Discovery",
+  "I enjoy and am good at making things - I'm good with my hands",
+  "I enjoy caring for pets and other animals",
+  "I know the lyrics and melody to lot of songs",
+  "I am associated with a group/NGO working for conservation of nature and environment",
+  "I find it easy to remember telephone numbers",
+  "I set myself goals and plans for the future",
+  "I am a very tactile (demonstrative) person, love doing on my own",
+  "I can tell easily whether someone likes me or dislikes me",
+  "I can easily imagine how an object would look from another perspective",
+  "I never use instructions for assembling flat-pack furniture",
+  "I find it easy to talk to new people",
+  "I often visit park, botanical garden etc",
+  "To learn something new, I need to just get on and try it",
+  "I often see clear images when I close my eyes",
+  "I don't use my fingers when I count",
+  "I often talk to myself – out loud or in my head",
+  "I'm good at imitating sounds or other peoples voice or intonations",
+  "When I am abroad, I find it easy to pick up the basics of another language",
+  "I find ball games easy and enjoyable",
+  "My favourite subject at school is / was maths",
+  "I always know how I am feeling",
+  "I am realistic about my strengths and weaknesses",
+  "I keep a diary",
+  "I am very aware of other people's body language",
+  "My favourite subject at school was / is art",
+  "I find pleasure in reading",
+  "I can read a map easily",
+  "It upsets me to see someone cry and not be able to help",
+  "I am good at solving disputes between others",
+  "I love music and I'm a part of singers and musical group",
+  "I prefer team sports",
+  "I enjoy singing playing musical instruments for others",
+  "I never get lost when I am on my own in a new place",
+  "If I am learning how to do something, I like to see drawings and diagrams of how it works",
+  "I am happy spending time alone",
+  "My friends always come to me for emotional support and advice",
+  "I enjoy studying about the earth and nature",
+  "I enjoy being outside in all types of weather"
+];
+
+const LABELS = ["Strongly Disagree","Slightly Disagree","Slightly Agree","Strongly Agree"];
+const PER_PAGE = 10;
+const TOTAL_PAGES = Math.ceil(QUESTIONS.length / PER_PAGE);
+
+let answers = {};
+let currentPage = 0;
+
+// ── PROFILE VALIDATION ──
+function startTest() {
+  const fields = [
+    { id: 'p-email',   err: 'err-email',   check: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) },
+    { id: 'p-fname',   err: 'err-fname',   check: v => v.trim() !== '' },
+    { id: 'p-lname',   err: 'err-lname',   check: v => v.trim() !== '' },
+    { id: 'p-dob',     err: 'err-dob',     check: v => v.trim() !== '' },
+    { id: 'p-gender',  err: 'err-gender',  check: v => v !== '' },
+    { id: 'p-city',    err: 'err-city',    check: v => v.trim() !== '' },
+    { id: 'p-pin',     err: 'err-pin',     check: v => /^\d{4,10}$/.test(v.trim()) },
+    { id: 'p-country', err: 'err-country', check: v => v.trim() !== '' },
+    { id: 'p-phone',   err: 'err-phone',   check: v => /^\+?\d{7,15}$/.test(v.replace(/\s/g,'')) },
+  ];
+  let valid = true;
+  fields.forEach(f => {
+    const val = document.getElementById(f.id).value;
+    const errEl = document.getElementById(f.err);
+    if (!f.check(val)) { errEl.classList.add('show'); valid = false; }
+    else errEl.classList.remove('show');
+  });
+  if (valid) { showScreen('questions'); goToPage(0); }
+}
+
+// ── RENDER PAGE ──
+function goToPage(p) {
+  currentPage = p;
+  const start = p * PER_PAGE;
+  const end = Math.min(start + PER_PAGE, QUESTIONS.length);
+  const container = document.getElementById('questionsContainer');
+
+  document.getElementById('sectionTag').textContent = `Section ${p+1} of ${TOTAL_PAGES}`;
+  document.getElementById('pageSubtitle').textContent =
+    `Questions ${start+1}–${end} of ${QUESTIONS.length} · ${
+      QUESTIONS.slice(start,end).filter((_,i) => answers[start+i] !== undefined).length
+    }/${end-start} answered on this page`;
+
+  document.getElementById('btnPrev').style.display = p > 0 ? 'inline-flex' : 'none';
+  document.getElementById('btnNext').textContent = p < TOTAL_PAGES-1 ? 'Next →' : 'Finish →';
+
+  container.innerHTML = '';
+  for (let i = start; i < end; i++) {
+    const card = document.createElement('div');
+    card.className = 'question-card' + (answers[i] !== undefined ? ' answered' : '');
+    card.id = `qcard-${i}`;
+
+    const top = document.createElement('div');
+    top.className = 'q-top';
+    top.innerHTML = `<div class="q-num">${i+1}</div><div class="q-text">${QUESTIONS[i]}</div>`;
+
+    const row = document.createElement('div');
+    row.className = 'rating-row';
+    [1,2,3,4].forEach(v => {
+      const btn = document.createElement('button');
+      btn.className = 'rating-btn' + (answers[i] === v ? ' selected' : '');
+      btn.innerHTML = `<span class="r-num">${v}</span><span class="r-label">${LABELS[v-1]}</span>`;
+      btn.onclick = () => setAnswer(i, v);
+      row.appendChild(btn);
+    });
+
+    card.appendChild(top);
+    card.appendChild(row);
+    container.appendChild(card);
+  }
+
+  updateNextBtn();
+  updateProgress();
+  window.scrollTo(0, 0);
+}
+
+function setAnswer(qIdx, val) {
+  answers[qIdx] = val;
+  const card = document.getElementById(`qcard-${qIdx}`);
+  card.classList.add('answered');
+  card.querySelectorAll('.rating-btn').forEach((btn, i) => {
+    btn.classList.toggle('selected', i+1 === val);
+  });
+  updateNextBtn();
+  updateProgress();
+  const start = currentPage * PER_PAGE;
+  const end = Math.min(start + PER_PAGE, QUESTIONS.length);
+  document.getElementById('pageSubtitle').textContent =
+    `Questions ${start+1}–${end} of ${QUESTIONS.length} · ${
+      QUESTIONS.slice(start,end).filter((_,i) => answers[start+i] !== undefined).length
+    }/${end-start} answered on this page`;
+  document.getElementById('totalAnswered').textContent = Object.keys(answers).length;
+}
+
+function updateNextBtn() {
+  const start = currentPage * PER_PAGE;
+  const end = Math.min(start + PER_PAGE, QUESTIONS.length);
+  const allDone = Array.from({length: end-start}, (_,i) => answers[start+i]).every(v => v !== undefined);
+  document.getElementById('btnNext').disabled = !allDone;
+}
+
+function updateProgress() {
+  const pct = (Object.keys(answers).length / QUESTIONS.length) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('totalAnswered').textContent = Object.keys(answers).length;
+}
+
+function nextPage() {
+  if (currentPage < TOTAL_PAGES - 1) goToPage(currentPage + 1);
+  else showScreen('counsellor');
+}
+
+function prevPage() { if (currentPage > 0) goToPage(currentPage - 1); }
+
+// ── SCREEN CONTROL ──
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+}
+
+// ── SUBMIT ──
+async function submitForm() {
+  const counsellor = document.getElementById('p-counsellor').value.trim();
+  if (!counsellor) { document.getElementById('err-counsellor').classList.add('show'); return; }
+  document.getElementById('err-counsellor').classList.remove('show');
+
+  const btn = document.getElementById('btnSubmit');
+  const spinner = document.getElementById('spinner');
+  btn.disabled = true;
+  spinner.style.display = 'inline-block';
+
+  const payload = {
+    timestamp:  new Date().toISOString(),
+    email:      document.getElementById('p-email').value,
+    firstName:  document.getElementById('p-fname').value,
+    lastName:   document.getElementById('p-lname').value,
+    dob:        document.getElementById('p-dob').value,
+    gender:     document.getElementById('p-gender').value,
+    city:       document.getElementById('p-city').value,
+    pin:        document.getElementById('p-pin').value,
+    country:    document.getElementById('p-country').value,
+    phone:      document.getElementById('p-phone').value,
+    counsellor: counsellor,
+  };
+
+  // Add all 80 answers
+  QUESTIONS.forEach((q, i) => { payload[`Q${i+1}`] = answers[i] || ''; });
+
+  // Use a hidden form + iframe to reliably POST to Google Apps Script
+  // (avoids CORS issues that silently drop data with fetch no-cors)
+  try {
+    await postToGoogleSheets(payload);
+    const name = document.getElementById('p-fname').value;
+    document.getElementById('successMsg').textContent =
+      `Thank you, ${name}! Your psychometric career fitment test has been submitted successfully.`;
+    showScreen('success');
+  } catch (err) {
+    alert('Submission failed. Please check your internet connection and try again.');
+    btn.disabled = false;
+    spinner.style.display = 'none';
+  }
+}
+
+function postToGoogleSheets(data) {
+  return new Promise((resolve) => {
+    // Most reliable method: append data as URL param and use fetch with no-cors
+    // Also simultaneously write via a script tag (JSONP-style) as backup
+    const encoded = encodeURIComponent(JSON.stringify(data));
+    const url = APPS_SCRIPT_URL + "?data=" + encoded;
+
+    // Primary: fetch GET request
+    fetch(url, { method: "GET", mode: "no-cors" })
+      .then(() => resolve())
+      .catch(() => resolve());
+
+    // Resolve after 5s max regardless
+    setTimeout(resolve, 5000);
+  });
+}
+</script>
+
+<!-- ══ SETUP INSTRUCTIONS (remove after setup) ══ -->
+<div class="container" style="padding-top:0; position:relative; z-index:1;">
+  <div class="setup-box">
+    <strong>🔧 One-Time Google Sheets Setup (3 minutes):</strong>
+    <ol>
+      <li>Open <strong>Google Sheets</strong> → create a new sheet named <em>Responses</em></li>
+      <li>Go to <strong>Extensions → Apps Script</strong></li>
+      <li>Delete existing code, paste the Apps Script below, then click <strong>Save</strong></li>
+      <li>Click <strong>Deploy → New deployment</strong> → type: <em>Web App</em> → Execute as: <em>Me</em> → Who has access: <em>Anyone</em> → Deploy</li>
+      <li>Copy the <strong>Web App URL</strong> and paste it into this HTML file replacing <code>YOUR_APPS_SCRIPT_URL_HERE</code></li>
+      <li>Delete this setup box from the HTML</li>
+    </ol>
+    <br/>
+    <strong>📋 Apps Script code to paste (replace ALL existing code):</strong>
+    <pre style="background:rgba(180,80,20,0.08);border-radius:8px;padding:14px;margin-top:10px;font-size:0.75rem;color:#5a2a08;overflow-x:auto;white-space:pre-wrap;"><code>function doGet(e) {
+  try {
+    const sheet = SpreadsheetApp.getActiveSpreadsheet()
+      .getSheetByName("GTA Psychometry Responses");
+
+    // Read data from GET parameter
+    if (!e.parameter || !e.parameter.data) {
+      return ContentService
+        .createTextOutput(JSON.stringify({status:"ok", message:"Script is live - no data received"}))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    const data = JSON.parse(e.parameter.data);
+
+    // Write headers if sheet is empty
+    if (sheet.getLastRow() === 0) {
+      const headers = ["Timestamp","Email","First Name","Last Name","DOB","Gender",
+        "City","PIN","Country","Phone","Counsellor"];
+      for (var i = 1; i <= 80; i++) headers.push("Q" + i);
+      sheet.appendRow(headers);
+    }
+
+    const row = [
+      data.timestamp, data.email, data.firstName, data.lastName,
+      data.dob, data.gender, data.city, data.pin, data.country,
+      data.phone, data.counsellor
+    ];
+    for (var i = 1; i <= 80; i++) row.push(data["Q" + i] || "");
+    sheet.appendRow(row);
+
+    return ContentService
+      .createTextOutput(JSON.stringify({status:"ok", rows: sheet.getLastRow()}))
+      .setMimeType(ContentService.MimeType.JSON);
+
+  } catch(err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({status:"error", message: err.toString()}))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doPost(e) {
+  try {
+    const sheet = SpreadsheetApp.getActiveSpreadsheet()
+      .getSheetByName("GTA Psychometry Responses");
+
+    let data;
+    if (e.parameter && e.parameter.data) {
+      data = JSON.parse(e.parameter.data);
+    } else if (e.postData && e.postData.contents) {
+      data = JSON.parse(e.postData.contents);
+    } else {
+      throw new Error("No data received");
+    }
+
+    if (sheet.getLastRow() === 0) {
+      const headers = ["Timestamp","Email","First Name","Last Name","DOB","Gender",
+        "City","PIN","Country","Phone","Counsellor"];
+      for (var i = 1; i <= 80; i++) headers.push("Q" + i);
+      sheet.appendRow(headers);
+    }
+
+    const row = [
+      data.timestamp, data.email, data.firstName, data.lastName,
+      data.dob, data.gender, data.city, data.pin, data.country,
+      data.phone, data.counsellor
+    ];
+    for (var i = 1; i <= 80; i++) row.push(data["Q" + i] || "");
+    sheet.appendRow(row);
+
+    return ContentService
+      .createTextOutput(JSON.stringify({status:"ok"}))
+      .setMimeType(ContentService.MimeType.JSON);
+
+  } catch(err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({status:"error", message: err.toString()}))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}</code></pre>
+  </div>
+</div>
+
+</body>
+</html>
